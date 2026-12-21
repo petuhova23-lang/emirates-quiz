@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emirates — Interesting Facts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #d71920; /* Emirates red */
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Фоновая картинка */
+  .bg-image {
+    position: fixed;
+    inset: 0;
+    background: url('bg.jpg') center/cover no-repeat;
+    opacity: 0.35;
+    z-index: 0;
+  }
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(215,25,32,0.75), rgba(120,10,15,0.85));
+    z-index: 1;
+  }
+
+  /* Подпись Chicken or Fish на фоне */
+  .bg-caption {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.85;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  /* Снежинки */
+  .snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -10%;
+    color: #fff;
+    opacity: 0.8;
+    font-size: 14px;
+    animation: fall linear infinite;
+    text-shadow: 0 0 6px rgba(255,255,255,0.6);
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.9; }
+    100% { transform: translateY(110vh) translateX(40px) rotate(360deg); opacity: 0.2; }
+  }
+
+  .game {
+    position: relative;
+    z-index: 3;
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    text-align: center;
+    border-top: 6px solid #d71920;
+  }
+
+  .hero {
+    font-size: 64px;
+    margin-bottom: 8px;
+    transition: transform 0.3s;
+  }
+  .hero.hit { animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-10px) rotate(-5deg); }
+    75% { transform: translateX(10px) rotate(5deg); }
+  }
+
+  .hearts {
+    font-size: 26px;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+  }
+  .hearts .lost { opacity: 0.2; }
+
+  .progress {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  .question {
+    font-size: 19px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 24px;
+    min-height: 56px;
+  }
+
+  .options {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option {
+    padding: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    background: #fafafa;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #d71920;
+    background: #fff0f0;
+    transform: translateY(-2px);
+  }
+  .option:disabled { cursor: default; }
+  .option.correct {
+    border-color: #4caf50;
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+  .option.wrong {
+    border-color: #f44336;
+    background: #ffebee;
+    color: #c62828;
+  }
+
+  .feedback {
+    margin-top: 20px;
+    font-weight: 600;
+    min-height: 24px;
+  }
+  .feedback.good { color: #4caf50; }
+  .feedback.bad { color: #f44336; }
+
+  .btn {
+    margin-top: 24px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    background: #d71920;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #a8121a; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .final-score { font-size: 18px; color: #555; margin: 16px 0; }
+  .final-emoji { font-size: 72px; }
+
+  .brand {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #d71920;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-image"></div>
+<div class="bg-overlay"></div>
+<div class="bg-caption">Chicken or Fish?</div>
+
+<!-- Снежинки -->
+<div class="snow" id="snow"></div>
+
+<div class="game">
+
+  <!-- СТАРТ -->
+  <div id="startScreen" class="screen active">
+    <div class="brand">Emirates</div>
+    <div class="hero">👩‍✈️</div>
+    <h2 style="margin-bottom: 12px; color:#d71920;">Interesting Facts about the Company</h2>
+    <p style="color:#666; margin-bottom: 24px;">
+      Представь, что ты бортпроводница Emirates. Ответь на вопросы о компании!
+      У тебя 5 самолётиков ✈️
+    </p>
+    <button class="btn" onclick="startGame()">Начать полёт</button>
+  </div>
+
+  <!-- ИГРА -->
+  <div id="gameScreen" class="screen">
+    <div class="brand">Emirates</div>
+    <div id="hero" class="hero">👩‍✈️</div>
+    <div id="hearts" class="hearts"></div>
+    <div id="progress" class="progress"></div>
+    <div id="question" class="question"></div>
+    <div id="options" class="options"></div>
+    <div id="feedback" class="feedback"></div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div id="endScreen" class="screen">
+    <div class="brand">Emirates</div>
+    <div id="finalEmoji" class="final-emoji"></div>
+    <h2 id="finalTitle" style="margin-bottom: 12px; color:#d71920;"></h2>
+    <div id="finalScore" class="final-score"></div>
+    <button class="btn" onclick="restart()">Играть снова</button>
+  </div>
+
+</div>
+
+<script>
+// Снежинки
+(function createSnow() {
+  const snowContainer = document.getElementById('snow');
+  const flakes = ['❄️', '❅', '❆', '❄', '•'];
+  const count = 40;
+
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('span');
+    flake.className = 'snowflake';
+    flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.fontSize = (10 + Math.random() * 18) + 'px';
+    flake.style.animationDuration = (6 + Math.random() * 10) + 's';
+    flake.style.animationDelay = (-Math.random() * 10) + 's';
+    snowContainer.appendChild(flake);
+  }
+})();
+
+const QUESTIONS = [
+  { q: "In which city is Emirates airline based?", options: ["Abu Dhabi", "Dubai", "Doha", "Riyadh"], correct: 1 },
+  { q: "In which year was Emirates founded?", options: ["1975", "1985", "1995", "2000"], correct: 1 },
+  { q: "What is the name of Emirates' frequent flyer programme?", options: ["SkyMiles", "Miles & More", "Skywards", "Flying Blue"], correct: 2 },
+  { q: "How many cabin crew members does Emirates have (approx.)?", options: ["2,000", "8,000", "25,000+", "50,000"], correct: 2 },
+  { q: "What is the name of Dubai's main airport used by Emirates?", options: ["DWC", "DXB", "AUH", "SHJ"], correct: 1 },
+  { q: "What class is NOT offered on Emirates aircraft?", options: ["First Class", "Business Class", "Economy Class", "Premium Ultra Class"], correct: 3 },
+  { q: "What is the signature phrase associated with Emirates service?", options: ["Chicken or fish?", "Coffee or tea?", "Window or aisle?", "Red or white?"], correct: 0 },
+  { q: "What animal is the Emirates logo?", options: ["Falcon", "Lion", "Horse", "Eagle"], correct: 0 },
+  { q: "Emirates is the largest airline in which region?", options: ["Europe", "Middle East", "Asia", "Africa"], correct: 1 },
+  { q: "What is the name of Emirates' premium lounge in Dubai?", options: ["The Emirates Club", "The First Class Lounge", "The Skywards Lounge", "The Dubai Lounge"], correct: 1 }
+];
+
+const MAX_HP = 5;
+let hp, index, answered;
+
+const heroEl = document.getElementById('hero');
+const heartsEl = document.getElementById('hearts');
+const progressEl = document.getElementById('progress');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const feedbackEl = document.getElementById('feedback');
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  hp = MAX_HP;
+  index = 0;
+  showScreen('gameScreen');
+  renderHearts();
+  renderQuestion();
+}
+
+function renderHearts() {
+  heartsEl.innerHTML = '';
+  for (let i = 0; i < MAX_HP; i++) {
+    const span = document.createElement('span');
+    span.textContent = i < hp ? '✈️' : '🛫';
+    span.className = i < hp ? '' : 'lost';
+    heartsEl.appendChild(span);
+  }
+}
+
+function renderQuestion() {
+  answered = false;
+  feedbackEl.textContent = '';
+  feedbackEl.className = 'feedback';
+
+  if (index >= QUESTIONS.length) {
+    endGame(true);
+    return;
+  }
+
+  const item = QUESTIONS[index];
+  progressEl.textContent = `Вопрос ${index + 1} из ${QUESTIONS.length}`;
+  questionEl.textContent = item.q;
+  optionsEl.innerHTML = '';
+
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    optionsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(choice, btn) {
+  if (answered) return;
+  answered = true;
+
+  const item = QUESTIONS[index];
+  const buttons = optionsEl.querySelectorAll('.option');
+  buttons.forEach(b => b.disabled = true);
+
+  if (choice === item.correct) {
+    btn.classList.add('correct');
+    feedbackEl.textContent = '✅ Correct! Welcome aboard!';
+    feedbackEl.className = 'feedback good';
+  } else {
+    btn.classList.add('wrong');
+    buttons[item.correct].classList.add('correct');
+    hp--;
+    renderHearts();
+    heroEl.classList.add('hit');
+    setTimeout(() => heroEl.classList.remove('hit'), 400);
+    feedbackEl.textContent = `❌ Oops! Правильный ответ: ${item.options[item.correct]}`;
+    feedbackEl.className = 'feedback bad';
+  }
+
+  index++;
+
+  if (hp <= 0) {
+    setTimeout(() => endGame(false), 900);
+  } else {
+    setTimeout(renderQuestion, 1200);
+  }
+}
+
+function endGame(win) {
+  showScreen('endScreen');
+  const finalEmoji = document.getElementById('finalEmoji');
+  const finalTitle = document.getElementById('finalTitle');
+  const finalScore = document.getElementById('finalScore');
+
+  if (win) {
+    finalEmoji.textContent = '😘';
+    finalTitle.textContent = 'You slayed!';
+    finalScore.textContent = `Ты ответила на все вопросы и сохранила ${hp} из ${MAX_HP} самолётиков!`;
+  } else {
+    finalEmoji.textContent = '✈️🔥';
+    finalTitle.textContent = 'Your aircraft crushed :(';
+    finalScore.textContent = `Ты дошла до вопроса ${index} из ${QUESTIONS.length}. Попробуй ещё раз!`;
+  }
+}
+
+function restart() {
+  startGame();
+}
+</script>
+</body>
+</html>
